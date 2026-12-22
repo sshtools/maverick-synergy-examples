@@ -10,7 +10,7 @@ Three standalone Maven projects run the same two operations. Each checks a pinne
 
 ## Reproduce the comparison
 
-Use JDK 17, Maven 3.9 and Python 3.12 on macOS or Linux. Run these commands from the repository root.
+Use JDK 17, Maven 3.8.6 or later and Python 3.12 on macOS or Linux. Run these commands from the repository root.
 
 ```sh
 mvn clean compile org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -Dmdep.outputFile=target/cp
