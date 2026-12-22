@@ -5,7 +5,7 @@ import org.apache.sshd.sftp.client.SftpClientFactory;
 import java.nio.file.Path;
 import java.time.Duration;
 
-public class MinaExample {
+public class MinaRunCommandAndUpload {
     public static void main(String[] args) throws Exception {
         String host = args[0];
         int port = Integer.parseInt(args[1]);

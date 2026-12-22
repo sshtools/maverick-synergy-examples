@@ -19,12 +19,12 @@ python3 -m venv .venv
 .venv/bin/python verify.py
 ```
 
-Expect four PASS lines per library. The AsyncSSH fixture binds only to 127.0.0.1 on an ephemeral port, uses a temporary ECDSA P-256 host key, and handles only the fixed command and sandboxed SFTP. No existing SSH account is required. The expected output is test-host and the 65,537-byte upload must match byte for byte. Changed and unknown keys must fail before authentication. A wrong password must fail without executing the command or writing a file. The process deadline is 18 seconds per scenario.
+Expect 18 PASS lines. Each library runs the four command and upload checks. Synergy and JSch also run multiple commands and keep state across shell commands. Synergy adds an exit-status check and a binary download. The AsyncSSH fixture binds only to 127.0.0.1 on an ephemeral port, uses a temporary ECDSA P-256 host key, and handles fixed commands, a restricted POSIX shell exercise and sandboxed SFTP. No existing SSH account is required. The expected output is test-host and the 65,537-byte upload must match byte for byte. Changed and unknown keys must fail before authentication. A wrong password must fail without executing the command or writing a file. The harness allows 18 seconds for command and upload checks and 24 seconds for the additional tasks.
 
-The fixture supplies SSH_PASSWORD and six arguments in order — host, port, user, trusted known_hosts path, source path and remote filename. Use the fixture first. On a real server the upload can replace an existing file. Keep credentials outside source control, verify trust independently and configure operational deadlines and error handling for your application.
+For the combined command and upload task the fixture supplies SSH_PASSWORD and six arguments in order — host, port, user, trusted known_hosts path, source path and remote filename. Use the fixture first. On a real server the upload can replace an existing file. Keep credentials outside source control, verify trust independently and configure operational deadlines and error handling for your application.
 
-These examples demonstrate one successful workflow and three failure cases. They do not compare speed or cover all SSH configurations.
+For additional tasks, see the individual module READMEs. They do not compare speed or cover all SSH configurations.
 
 ## Ephemeral SSH certificates
 
-Use the separate [SSH Teams examples](ssh-teams/) to authenticate with short-lived OpenSSH user certificates in JSch, Apache MINA SSHD and SSHJ. Includes a local signing fixture and rejection tests.
+Use the separate [SSH Teams examples](ssh-teams/) to authenticate with short-lived OpenSSH user certificates in Maverick Synergy, JSch, Apache MINA SSHD and SSHJ. Includes a local signing fixture and rejection tests.

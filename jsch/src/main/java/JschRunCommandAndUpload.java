@@ -3,7 +3,7 @@ import com.jcraft.jsch.ChannelSftp;
 import com.jcraft.jsch.JSch;
 import java.nio.charset.StandardCharsets;
 
-public class JschExample {
+public class JschRunCommandAndUpload {
     public static void main(String[] args) throws Exception {
         String host = args[0];
         int port = Integer.parseInt(args[1]);

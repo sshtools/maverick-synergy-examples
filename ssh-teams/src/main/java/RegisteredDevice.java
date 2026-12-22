@@ -3,7 +3,7 @@ import com.sshteam.lib.SshteamClient;
 import java.nio.file.Path;
 
 public final class RegisteredDevice {
-    public enum Adapter { JSCH, MINA, SSHJ }
+    public enum Adapter { SYNERGY, JSCH, MINA, SSHJ }
 
     // The application supplies a trusted HTTPS service URL and an existing
     // registration. Never accept a signing endpoint from an SSH peer.
@@ -25,6 +25,7 @@ public final class RegisteredDevice {
         var identity = new TeamsIdentity(teams, user, host, port, knownHosts,
                 adapter == Adapter.MINA);
         return switch (adapter) {
+            case SYNERGY -> SynergyCertificate.hostname(identity);
             case JSCH -> JschCertificate.hostname(identity);
             case MINA -> MinaCertificate.hostname(identity);
             case SSHJ -> SshjCertificate.hostname(identity);

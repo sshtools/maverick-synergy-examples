@@ -1,9 +1,10 @@
 # Ephemeral OpenSSH user certificates in Java
 
-Three client adapters use SSH Teams through [sshteam-lib](https://github.com/sshtools/sshteam-lib). A separate test runs entirely on loopback. No SSH Teams account, local SSH daemon or changes to authorized_keys are needed for the test.
+Four client adapters use SSH Teams through [sshteam-lib](https://github.com/sshtools/sshteam-lib). A separate test runs entirely on loopback. No SSH Teams account, local SSH daemon or changes to authorized_keys are needed for the test.
 
 | Client | Example | User key in this example |
 | --- | --- | --- |
+| Maverick Synergy 3.2.1 | [SynergyCertificate](src/main/java/SynergyCertificate.java) | Ed25519 |
 | JSch (mwiede) 2.28.9 | [JschCertificate](src/main/java/JschCertificate.java) | Ed25519 |
 | Apache MINA SSHD 2.21.0 | [MinaCertificate](src/main/java/MinaCertificate.java) | RSA 3072 |
 | SSHJ 0.50.0 | [SshjCertificate](src/main/java/SshjCertificate.java) | Ed25519 |
@@ -21,7 +22,7 @@ python3 -m venv .venv
 
 The script builds a pinned sshteam-lib source revision with Maverick Synergy 3.2.1 into an isolated Maven repository under target. The 0.0.1 release does not contain SshteamClient. The parent comparison build is independent.
 
-The fixture runs the actual SshteamClient signing request against a local HTTP stub, with a synthetic device, test token and disposable CA. It checks the requested principal and host fingerprint, then signs only test keys. It does not validate device enrolment, token signatures, production policy or passkey approval. The SSH peer is an isolated AsyncSSH server. Expect twelve PASS lines, four per client. Each valid certificate must return local-example. Expired certificates, incorrect principals and a changed host key must fail.
+The fixture runs the actual SshteamClient signing request against a local HTTP stub, with a synthetic device, test token and disposable CA. It checks the requested principal and host fingerprint, then signs only test keys. It does not validate device enrolment, token signatures, production policy or passkey approval. The SSH peer is an isolated AsyncSSH server. Expect sixteen PASS lines, four per client. Each valid certificate must return local-example. Expired certificates, incorrect principals and a changed host key must fail.
 
 ## Integrate with a registered device
 

@@ -46,7 +46,7 @@ async def check(root, ca, host, port, user, expected, scenarios):
         threading.Thread(target=api.serve_forever, daemon=True).start()
         try:
             failures = []
-            for name in ("jsch", "mina", "sshj"):
+            for name in ("synergy", "jsch", "mina", "sshj"):
                 for case in scenarios:
                     pinned = asyncssh.generate_private_key("ecdsa-sha2-nistp256") if case == "host" else host
                     (root / "known_hosts").write_bytes(pin.encode() + b" " + pinned.export_public_key())

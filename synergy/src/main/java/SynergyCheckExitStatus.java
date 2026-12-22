@@ -2,7 +2,7 @@ import com.sshtools.client.SshClient.SshClientBuilder;
 import java.nio.file.Path;
 import java.time.Duration;
 
-public class SynergyExample {
+public class SynergyCheckExitStatus {
     public static void main(String[] args) throws Exception {
         String host = args[0];
         int port = Integer.parseInt(args[1]);
@@ -16,8 +16,8 @@ public class SynergyExample {
             if (!ssh.isAuthenticated()) {
                 throw new IllegalStateException("Authentication failed");
             }
-            System.out.println(ssh.executeCommand("hostname").strip());
-            ssh.putFile(Path.of(args[4]).toFile(), args[5]);
+            int status = ssh.executeCommandWithResult("false");
+            System.out.println("exit=" + status);
         }
     }
 }
