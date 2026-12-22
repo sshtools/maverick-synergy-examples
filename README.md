@@ -24,3 +24,7 @@ Expect four PASS lines per library. The AsyncSSH fixture binds only to 127.0.0.1
 The fixture supplies SSH_PASSWORD and six arguments in order — host, port, user, trusted known_hosts path, source path and remote filename. Use the fixture first. On a real server the upload can replace an existing file. Keep credentials outside source control, verify trust independently and configure operational deadlines and error handling for your application.
 
 These examples demonstrate one successful workflow and three failure cases. They do not compare speed or cover all SSH configurations.
+
+## Ephemeral SSH certificates
+
+Use the separate [SSH Teams examples](ssh-teams/) to authenticate with short-lived OpenSSH user certificates in JSch, Apache MINA SSHD and SSHJ. Includes a local signing fixture and rejection tests.
