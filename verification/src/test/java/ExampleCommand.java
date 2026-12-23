@@ -38,14 +38,15 @@ final class ExampleCommand extends AbstractCommandSupport {
     // Interpret only the fixed demo verbs. Keep quoted strings opaque.
     private void runShell(PrintWriter out) throws Exception {
         var input = new BufferedReader(new InputStreamReader(getInputStream(), StandardCharsets.UTF_8));
-        var statements = Pattern.compile("(?:[^;\"]|\"[^\"]*\")+");
+        var statements = Pattern.compile("(?:[^;\"']|\"[^\"]*\"|'[^']*')+");
         String directory = "/home/demo";
         for (String line; (line = input.readLine()) != null;) {
             var matcher = statements.matcher(line);
             while (matcher.find()) {
                 String statement = matcher.group().strip();
+                if (statement.startsWith("trap ")) continue; // No signals in this fixture.
                 switch (statement) {
-                    case "", "trap - INT", "export SUDO_PROMPT=Password:" -> {}
+                    case "", "export SUDO_PROMPT=Password:" -> {}
                     case "exit" -> { return; }
                     case "cd /", "cd / || exit 1" -> directory = "/";
                     case "pwd" -> out.println(directory);
