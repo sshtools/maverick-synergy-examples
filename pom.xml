@@ -8,5 +8,7 @@
     <module>jsch</module>
     <module>mina</module>
     <module>synergy</module>
+    <module>ssh-teams</module>
+    <module>verification</module>
   </modules>
 </project>

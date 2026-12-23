@@ -9,20 +9,17 @@ Four client adapters use SSH Teams through [sshteam-lib](https://github.com/ssht
 | Apache MINA SSHD 2.21.0 | [MinaCertificate](src/main/java/MinaCertificate.java) | RSA 3072 |
 | SSHJ 0.50.0 | [SshjCertificate](src/main/java/SshjCertificate.java) | Ed25519 |
 
-## Reproduce on macOS or Linux
+## Run the Java tests
 
-Use JDK 17, Maven 3.8.6 or later, Git and Python 3.12. From the repository root run
+From the repository root use JDK 17 and Maven 3.8.6 or later.
 
-```sh
-sh ssh-teams/build.sh
-python3 -m venv .venv
-.venv/bin/python -m pip install asyncssh==2.25.0
-.venv/bin/python ssh-teams/verify.py
+```
+mvn clean verify
 ```
 
-The script builds a pinned sshteam-lib source revision with Maverick Synergy 3.2.1 into an isolated Maven repository under target. The 0.0.1 release does not contain SshteamClient. The parent comparison build is independent.
+The POM downloads a pinned [sshteam-lib source revision](https://github.com/sshtools/sshteam-lib/tree/c0c30f0d349776c196327cdacb9f65feea803e1b), verifies its SHA-256 checksum and compiles it against Synergy 3.2.1. The public 0.0.1 artefact lacks SshteamClient.
 
-The fixture runs the actual SshteamClient signing request against a local HTTP stub, with a synthetic device, test token and disposable CA. It checks the requested principal and host fingerprint, then signs only test keys. It does not validate device enrolment, token signatures, production policy or passkey approval. The SSH peer is an isolated AsyncSSH server. Expect sixteen PASS lines, four per client. Each valid certificate must return local-example. Expired certificates, incorrect principals and a changed host key must fail.
+The Java fixture runs SshteamClient against a loopback signing endpoint with test credentials and a temporary CA. It checks the requested principal and host fingerprint. Each adapter must return test-host with a valid certificate and fail on expiry, a wrong principal or an untrusted host key. Live device enrolment, token validation, production policy and approval are outside this test.
 
 ## Integrate with a registered device
 

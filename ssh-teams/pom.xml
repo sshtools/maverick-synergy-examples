@@ -6,17 +6,14 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>17</maven.compiler.release>
+    <teams.rev>c0c30f0d349776c196327cdacb9f65feea803e1b</teams.rev>
+    <teams.sha256>dd6cc2cbfe931c38f93ff74af5349bd224d5bc4ceb882a3e88c445fc1317b98a</teams.sha256>
   </properties>
   <dependencies>
     <dependency>
       <groupId>com.github.mwiede</groupId>
       <artifactId>jsch</artifactId>
       <version>2.28.9</version>
-    </dependency>
-    <dependency>
-      <groupId>com.sshtools</groupId>
-      <artifactId>sshteam-lib</artifactId>
-      <version>0.0.3-SNAPSHOT</version>
     </dependency>
     <dependency>
       <groupId>com.sshtools</groupId>
@@ -33,12 +30,82 @@
       <artifactId>sshj</artifactId>
       <version>0.50.0</version>
     </dependency>
+    <dependency>
+      <groupId>com.nimbusds</groupId>
+      <artifactId>nimbus-jose-jwt</artifactId>
+      <version>10.10</version>
+    </dependency>
+    <dependency>
+      <groupId>tools.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>3.1.8</version>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>2.0.13</version>
+    </dependency>
   </dependencies>
   <build>
     <plugins>
       <plugin>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.8.1</version>
+        <executions>
+          <execution>
+            <phase>process-test-classes</phase>
+            <goals><goal>build-classpath</goal></goals>
+            <configuration>
+              <includeScope>runtime</includeScope>
+              <outputFile>${project.build.directory}/runtime.txt</outputFile>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
         <artifactId>maven-compiler-plugin</artifactId>
         <version>3.14.1</version>
+      </plugin>
+      <!-- The Central 0.0.1 release predates SshteamClient. Compile only the pinned
+           library sources until an updated public release is available. -->
+      <plugin>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <version>3.1.0</version>
+        <executions>
+          <execution>
+            <phase>generate-sources</phase>
+            <goals><goal>run</goal></goals>
+            <configuration>
+              <target>
+                <mkdir dir="${project.build.directory}"/>
+                <get src="https://codeload.github.com/sshtools/sshteam-lib/zip/${teams.rev}"
+                     dest="${project.build.directory}/teams.zip" skipexisting="true" maxtime="60"/>
+                <checksum file="${project.build.directory}/teams.zip" algorithm="SHA-256"
+                          property="${teams.sha256}" verifyproperty="verified"/>
+                <fail message="SSH Teams archive checksum mismatch">
+                  <condition><not><istrue value="${verified}"/></not></condition>
+                </fail>
+                <unzip src="${project.build.directory}/teams.zip" dest="${project.build.directory}/sdk">
+                  <patternset includes="*/src/main/java/com/sshteam/lib/*.java"/>
+                </unzip>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>build-helper-maven-plugin</artifactId>
+        <version>3.6.1</version>
+        <executions>
+          <execution>
+            <phase>generate-sources</phase>
+            <goals><goal>add-source</goal></goals>
+            <configuration>
+              <sources><source>${project.build.directory}/sdk/sshteam-lib-${teams.rev}/src/main/java</source></sources>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

@@ -1,30 +1,41 @@
-# Java SSH examples with Maverick Synergy, JSch and Apache MINA SSHD
+# Java SSH examples with Maverick Synergy, JSch, Apache MINA SSHD and SSHJ
 
-Three standalone Maven projects run the same two operations. Each checks a pinned host key, authenticates, prints the result of a fixed hostname command and uploads a binary file over SFTP. Each module depends only on its own SSH library and its transitive dependencies.
+Use **JDK 17 and Maven 3.8.6 or later**. Download this project and run one command from the directory containing the top-level pom.xml.
 
-| Example | Dependency |
-| --- | --- |
-| [Maverick Synergy](synergy/) | com.sshtools:maverick-synergy-client:3.2.1 |
-| [JSch (mwiede fork)](jsch/) | com.github.mwiede:jsch:2.28.9 |
-| [Apache MINA SSHD](mina/) | org.apache.sshd:sshd-sftp:2.21.0 |
-
-## Reproduce the comparison
-
-Use JDK 17, Maven 3.8.6 or later and Python 3.12 on macOS or Linux. Run these commands from the repository root.
-
-```sh
-mvn clean compile org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -Dmdep.outputFile=target/cp
-python3 -m venv .venv
-.venv/bin/python -m pip install asyncssh==2.25.0
-.venv/bin/python verify.py
+```
+mvn clean verify
 ```
 
-Expect 18 PASS lines. Each library runs the four command and upload checks. Synergy and JSch also run multiple commands and keep state across shell commands. Synergy adds an exit-status check and a binary download. The AsyncSSH fixture binds only to 127.0.0.1 on an ephemeral port, uses a temporary ECDSA P-256 host key, and handles fixed commands, a restricted POSIX shell exercise and sandboxed SFTP. No existing SSH account is required. The expected output is test-host and the 65,537-byte upload must match byte for byte. Changed and unknown keys must fail before authentication. A wrong password must fail without executing the command or writing a file. The harness allows 18 seconds for command and upload checks and 24 seconds for the additional tasks.
+Maven compiles the examples and runs 34 loopback tests. No SSH account, external SSH server or SSH Teams registration is needed. The first build needs access to Maven Central and GitHub for the pinned SSH Teams library source.
 
-For the combined command and upload task the fixture supplies SSH_PASSWORD and six arguments in order — host, port, user, trusted known_hosts path, source path and remote filename. Use the fixture first. On a real server the upload can replace an existing file. Keep credentials outside source control, verify trust independently and configure operational deadlines and error handling for your application.
+| Project | Examples |
+| --- | --- |
+| [Maverick Synergy](synergy/) | Execute commands, keep shell state, read exit status, upload and download |
+| [JSch (mwiede)](jsch/) | Execute commands, retain state with ChannelShell, upload |
+| [Apache MINA SSHD](mina/) | Execute a command and upload a file |
+| [SSH Teams](ssh-teams/) | Use short-lived certificates with all three libraries and SSHJ |
+| [Verification](verification/src/test/java/) | Java SSH and SFTP server, local certificate issuer and JUnit tests |
 
-For additional tasks, see the individual module READMEs. They do not compare speed or cover all SSH configurations.
+## Run a single example
 
-## Ephemeral SSH certificates
+The client projects are standalone. For a real server, set SSH_PASSWORD in your process environment and supply the host, port, username and path to a trusted known_hosts file. For example, run this from the repository root after replacing the placeholder arguments.
 
-Use the separate [SSH Teams examples](ssh-teams/) to authenticate with short-lived OpenSSH user certificates in Maverick Synergy, JSch, Apache MINA SSHD and SSHJ. Includes a local signing fixture and rejection tests.
+```
+mvn -f synergy/pom.xml compile exec:java -Dexec.mainClass=SynergyRunMultipleCommands "-Dexec.args=host.example 22 demo /path/to/known_hosts"
+```
+
+Use a trusted server key obtained independently. Keep passwords out of command lines and source control. An upload or download may replace an existing file. Use new destinations.
+
+## What verification covers
+
+The test module starts an embedded Apache MINA SSHD server on 127.0.0.1 with a temporary ECDSA P-256 host key. Each example runs in a separate Java process with its own module’s runtime dependencies and a 30-second deadline.
+
+- Twelve command and SFTP checks cover the hostname result, a 65,537-byte binary upload, changed and unknown host keys and an incorrect password.
+- Six further checks cover multiple commands, directory state, direct exec exit status and a binary download. A small Java command handler models the supported shell interactions. It does not execute operating-system commands or test POSIX shell implementations.
+- Sixteen [certificate checks](ssh-teams/) cover four clients using a local Java signing service.
+
+To run just one group, add `-Dtest=LoopbackTest#example` or `-Dtest=LoopbackTest#certificate` and `-Dsurefire.failIfNoSpecifiedTests=false` to the Maven command.
+
+### Channel close ordering
+
+The embedded server sends exit status before EOF. With MINA SSHD 2.21.0’s default EOF-first sequence, the 3.2.1 Synergy client can disconnect when moving from exec to SFTP on the same connection. To investigate that behaviour separately run `mvn clean verify -Dfixture.minaDefaultOrder=true`. The combined upload check may fail or time out in this mode.
