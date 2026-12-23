@@ -10,5 +10,5 @@ Compare the same task in [Synergy](../synergy/), [JSch](../jsch/) and [MINA](../
 
 Use the same host, port, user and trusted known_hosts path as the first four arguments, with SSH_PASSWORD in the environment.
 
-- [JschKeepShellState](src/main/java/JschKeepShellState.java) — Run cd / and pwd in one POSIX shell. Expect / even though the shell starts in a temporary directory.
+- [JschKeepShellState](src/main/java/JschKeepShellState.java) — Send cd / and pwd as a fixed batch to ChannelShell. Read the combined output until the shell exits. The expected directory is /.
 - [JschRunMultipleCommands](src/main/java/JschRunMultipleCommands.java) — Run hostname and whoami through independent exec channels on one connection.

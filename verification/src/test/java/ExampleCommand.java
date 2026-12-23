@@ -35,32 +35,29 @@ final class ExampleCommand extends AbstractCommandSupport {
         }
     }
 
-    // Model the small POSIX subset used by the two stateful examples.
-    // ExpectShell frames a result. The JSch example supplies a UUID delimiter.
+    // Interpret only the fixed demo verbs. Keep quoted strings opaque.
     private void runShell(PrintWriter out) throws Exception {
         var input = new BufferedReader(new InputStreamReader(getInputStream(), StandardCharsets.UTF_8));
-        var synergy = Pattern.compile("echo \"---BEGIN---\"; (cd /|pwd|export SUDO_PROMPT=Password:); "
-                + "(?:trap - INT; )?echo \"(---END---;PROCESS=[0-9a-f]+;EXITCODE=)\\$\\?\"");
-        var jsch = Pattern.compile("(cd /|pwd); echo ([0-9a-f-]{36}:)\\$\\?");
+        var statements = Pattern.compile("(?:[^;\"]|\"[^\"]*\")+");
         String directory = "/home/demo";
         for (String line; (line = input.readLine()) != null;) {
-            if (line.isBlank()) continue;
-            if (line.equals("exit")) return;
-            if (line.equals("echo \"---BEGIN---\"; echo \"$?\"")) {
-                out.println("---BEGIN---");
-                out.println("0");
-                continue;
+            var matcher = statements.matcher(line);
+            while (matcher.find()) {
+                String statement = matcher.group().strip();
+                switch (statement) {
+                    case "", "trap - INT", "export SUDO_PROMPT=Password:" -> {}
+                    case "exit" -> { return; }
+                    case "cd /", "cd / || exit 1" -> directory = "/";
+                    case "pwd" -> out.println(directory);
+                    default -> {
+                        if (!statement.startsWith("echo \"") || !statement.endsWith("\"")) {
+                            throw new IllegalArgumentException("Unsupported fixture command");
+                        }
+                        String value = statement.substring(6, statement.length() - 1);
+                        out.println(value.replace("$?", "0"));
+                    }
+                }
             }
-            var response = synergy.matcher(line);
-            if (response.find()) {
-                out.println("---BEGIN---");
-            } else {
-                response = jsch.matcher(line);
-                if (!response.matches()) throw new IllegalArgumentException("Unsupported fixture command");
-            }
-            if (response.group(1).equals("cd /")) directory = "/";
-            if (response.group(1).equals("pwd")) out.println(directory);
-            out.println(response.group(2) + "0");
         }
     }
 }

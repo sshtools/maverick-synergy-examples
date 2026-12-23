@@ -18,27 +18,13 @@ public class JschKeepShellState {
             var shell = (ChannelShell) session.openChannel("shell");
             shell.setPty(false);
             try {
-                var reader = new java.io.BufferedReader(new java.io.InputStreamReader(
-                        shell.getInputStream(), StandardCharsets.UTF_8));
+                var output = shell.getInputStream();
                 var input = shell.getOutputStream();
                 shell.connect(10000);
-                // Delimit each response on the shared stream for these fixed commands.
-                for (String command : new String[] {"cd /", "pwd"}) {
-                    String marker = java.util.UUID.randomUUID().toString();
-                    String line = command + "; echo " + marker + ":$?\n";
-                    input.write(line.getBytes(StandardCharsets.UTF_8));
-                    input.flush();
-                    String result;
-                    while ((result = reader.readLine()) != null
-                            && !result.startsWith(marker + ":")) {
-                        System.out.println(result);
-                    }
-                    if (result == null) throw new java.io.EOFException();
-                    int status = Integer.parseInt(result.substring(marker.length() + 1));
-                    if (status != 0) {
-                        throw new IllegalStateException("Command failed");
-                    }
-                }
+                // Send the whole batch and read one stream until the shell exits.
+                input.write("cd / || exit 1\npwd\nexit\n".getBytes(StandardCharsets.UTF_8));
+                input.flush();
+                output.transferTo(System.out);
             } finally {
                 shell.disconnect();
             }
